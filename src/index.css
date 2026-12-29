@@ -1,0 +1,52 @@
+/*
+ * The admin portal: a duty desk. Cool steel greys, one signal blue for actions, and colour otherwise only
+ * where something needs attention. Follows the device's light or dark setting.
+ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  color-scheme: light dark;
+  --page: light-dark(#e9edf1, #121a23);
+  --sheet: light-dark(#ffffff, #1a2530);
+  --ink: light-dark(#16202b, #e6ecf2);
+  --quiet: light-dark(#52606f, #9dabba);
+  --line: light-dark(#d3dae1, #2c3946);
+  --field: light-dark(#8493a3, #5f7083);
+  --signal: light-dark(#1f4fbf, #8fb0ff);
+  --on-signal: light-dark(#ffffff, #10192a);
+  --fault: light-dark(#b3261e, #ff8a80);
+  --caution: light-dark(#805300, #f0be5e);
+  --fine: light-dark(#1b7048, #6fcf9d);
+  --fault-wash: light-dark(#fbeceb, #35201f);
+  --caution-wash: light-dark(#fbf3e2, #302818);
+  --text: 'Instrument Sans Variable', system-ui, sans-serif;
+  --display: 'Red Hat Display Variable', var(--text);
+  --code: 'JetBrains Mono', ui-monospace, monospace;
+}
+
+html { background: var(--page); -webkit-text-size-adjust: 100%; }
+body { font: 400 0.9375rem/1.5 var(--text); color: var(--ink); font-variant-numeric: tabular-nums; min-width: 320px; }
+h1 { font: 700 1.75rem/1.2 var(--display); letter-spacing: -0.015em; text-wrap: balance; }
+h2 { font: 650 1.0625rem/1.3 var(--display); }
+a { color: var(--signal); }
+:focus-visible { outline: 2px solid var(--signal); outline-offset: 2px; }
+
+button, .button {
+  font: 600 0.9375rem/1.25 var(--text); color: var(--on-signal); background: var(--signal); border: 1px solid var(--signal);
+  border-radius: 6px; min-height: 2.75rem; padding: 0.5rem 1rem; cursor: pointer; text-decoration: none;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+button.plain { color: var(--ink); background: transparent; border-color: var(--field); }
+button:disabled { opacity: 0.55; cursor: default; }
+
+input, select {
+  font: 400 1rem/1.25 var(--text); color: var(--ink); background: var(--sheet); border: 1px solid var(--field);
+  border-radius: 6px; min-height: 2.75rem; padding: 0.5rem 0.75rem; width: 100%;
+}
+label { display: block; font-size: 0.875rem; color: var(--quiet); }
+label > input, label > select { margin-top: 0.25rem; }
+
+.problem { color: var(--fault); }
+.quiet { color: var(--quiet); }
+
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }

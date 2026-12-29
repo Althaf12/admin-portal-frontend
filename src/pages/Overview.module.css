@@ -1,0 +1,33 @@
+/* The one loud thing on the page: a sentence that says how things are */
+.summary { padding: 1.5rem; margin-bottom: 0.75rem; border-left: 0.5rem solid; background: var(--sheet); }
+.summary h1 { font-size: clamp(1.75rem, 1.2rem + 2.4vw, 2.75rem); }
+.summary p { margin-top: 0.5rem; }
+.fine { border-color: var(--fine); }
+.caution { border-color: var(--caution); background: var(--caution-wash); }
+.fault { border-color: var(--fault); background: var(--fault-wash); }
+
+.board { width: 100%; border-collapse: collapse; margin: 1.5rem 0 0.75rem; background: var(--sheet); }
+.board th, .board td { text-align: left; padding: 0.75rem 1rem; border-bottom: 1px solid var(--line); vertical-align: baseline; }
+.board thead th { font-size: 0.875rem; font-weight: 500; color: var(--quiet); white-space: nowrap; }
+.board tbody th { font-weight: 600; white-space: nowrap; }
+.board tbody tr:last-child > * { border-bottom: 0; }
+.up { color: var(--fine); font-weight: 600; }
+.starting { color: var(--caution); font-weight: 600; }
+.failing, .down { color: var(--fault); font-weight: 600; }
+
+.heading { margin: 2.5rem 0 0.75rem; }
+.machine { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: 1rem 1.5rem; }
+.machine dt { font-size: 0.875rem; color: var(--quiet); }
+.machine dd { font-weight: 550; }
+
+@media (max-width: 60rem) {
+  .board, .board tbody { display: block; }
+  .board thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .board tr { display: grid; grid-template-columns: 1fr 1fr; gap: 0.25rem 1rem; padding: 0.875rem 1rem; border-bottom: 1px solid var(--line); }
+  .board tbody tr:last-child { border-bottom: 0; }
+  .board th, .board td { padding: 0; border: 0; }
+  .board tbody th, .board td[data-label='State'], .board td[data-label='Version'] { grid-column: 1 / -1; }
+  .board td:not([data-label='State'])::before { content: attr(data-label) ' '; color: var(--quiet); }
+  .board .none { display: none; }
+  .machine { grid-template-columns: 1fr 1fr; }
+}

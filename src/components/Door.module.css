@@ -1,0 +1,8 @@
+.door { max-width: 26rem; margin: 0 auto; padding: min(16vh, 8rem) 1.5rem 3rem; display: grid; gap: 1rem; justify-items: start; }
+.door form { display: grid; gap: 1rem; justify-items: start; width: 100%; }
+.door label { width: 100%; }
+.door [role='alert']:empty { display: none; }
+.name { font: 700 1rem/1 var(--display); color: var(--quiet); }
+.code { font: 400 1.75rem/1.2 var(--code); letter-spacing: 0.25em; }
+.qr { width: 14rem; height: 14rem; background: #fff; border-radius: 6px; }
+.secret { font: 400 0.9375rem/1.5 var(--code); overflow-wrap: anywhere; user-select: all; }
