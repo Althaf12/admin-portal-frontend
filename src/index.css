@@ -1,52 +1,67 @@
 /*
- * The admin portal: a duty desk. Cool steel greys, one signal blue for actions, and colour otherwise only
+ * The admin portal: the service entrance behind Eternivity's front door. The same night navy and brass, used sparingly:
+ * the navy frame holds the pages and brass marks where you are. Inside, plain paper (or slate at night) and colour only
  * where something needs attention. Follows the device's light or dark setting.
  */
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
 :root {
   color-scheme: light dark;
-  --page: light-dark(#e9edf1, #121a23);
-  --sheet: light-dark(#ffffff, #1a2530);
-  --ink: light-dark(#16202b, #e6ecf2);
-  --quiet: light-dark(#52606f, #9dabba);
-  --line: light-dark(#d3dae1, #2c3946);
-  --field: light-dark(#8493a3, #5f7083);
-  --signal: light-dark(#1f4fbf, #8fb0ff);
-  --on-signal: light-dark(#ffffff, #10192a);
-  --fault: light-dark(#b3261e, #ff8a80);
-  --caution: light-dark(#805300, #f0be5e);
-  --fine: light-dark(#1b7048, #6fcf9d);
-  --fault-wash: light-dark(#fbeceb, #35201f);
-  --caution-wash: light-dark(#fbf3e2, #302818);
+  --frame: light-dark(#101a38, #0b1228);
+  --frame-raised: rgba(214, 223, 255, 0.1);
+  --frame-ink: #eef1fa;
+  --frame-quiet: #aab4d0;
+  --brass: #d9ab60;
+
+  --page: light-dark(#eff1f6, #111831);
+  --sheet: light-dark(#ffffff, #1a2340);
+  --raised: light-dark(#f4f6fa, #222c4c);
+  --ink: light-dark(#141c33, #e9edf8);
+  --quiet: light-dark(#56607b, #a4aecb);
+  --line: light-dark(#dde1ea, #2d385b);
+  --field: light-dark(#8890a5, #65719a);
+  --act: light-dark(#24418f, #a9bcff);
+  --act-wash: light-dark(#e6ebf8, #26325c);
+  --on-act: light-dark(#ffffff, #101a38);
+  --fault: light-dark(#b8271d, #ff8f85);
+  --fault-wash: light-dark(#fcedeb, #3a2234);
+  --caution: light-dark(#8a4b00, #ffb066);
+  --caution-wash: light-dark(#fdf1e2, #37293a);
+  --fine: light-dark(#14704a, #6fd3a2);
+
   --text: 'Instrument Sans Variable', system-ui, sans-serif;
   --display: 'Red Hat Display Variable', var(--text);
   --code: 'JetBrains Mono', ui-monospace, monospace;
+  --round: 10px;
 }
 
-html { background: var(--page); -webkit-text-size-adjust: 100%; }
+html { background: var(--page); -webkit-text-size-adjust: 100%; scrollbar-color: var(--field) transparent; }
 body { font: 400 0.9375rem/1.5 var(--text); color: var(--ink); font-variant-numeric: tabular-nums; min-width: 320px; }
-h1 { font: 700 1.75rem/1.2 var(--display); letter-spacing: -0.015em; text-wrap: balance; }
-h2 { font: 650 1.0625rem/1.3 var(--display); }
-a { color: var(--signal); }
-:focus-visible { outline: 2px solid var(--signal); outline-offset: 2px; }
+h1 { font: 750 1.75rem/1.15 var(--display); letter-spacing: -0.02em; text-wrap: balance; }
+h2 { font: 700 1.125rem/1.3 var(--display); letter-spacing: -0.01em; }
+a { color: var(--act); text-underline-offset: 0.2em; }
+:focus-visible { outline: 2px solid var(--act); outline-offset: 2px; border-radius: 4px; }
 
 button, .button {
-  font: 600 0.9375rem/1.25 var(--text); color: var(--on-signal); background: var(--signal); border: 1px solid var(--signal);
-  border-radius: 6px; min-height: 2.75rem; padding: 0.5rem 1rem; cursor: pointer; text-decoration: none;
-  display: inline-flex; align-items: center; justify-content: center;
+  font: 600 0.9375rem/1.25 var(--text); color: var(--on-act); background: var(--act); border: 1px solid transparent;
+  border-radius: var(--round); min-height: 2.75rem; padding: 0.5rem 1rem; cursor: pointer; text-decoration: none;
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; white-space: nowrap;
 }
-button.plain { color: var(--ink); background: transparent; border-color: var(--field); }
-button:disabled { opacity: 0.55; cursor: default; }
+button:hover, .button:hover { filter: brightness(1.08); }
+button.plain { color: var(--ink); background: var(--sheet); border-color: var(--line); }
+button.plain:hover { background: var(--raised); filter: none; }
+button:disabled { opacity: 0.5; cursor: default; filter: none; }
 
 input, select {
   font: 400 1rem/1.25 var(--text); color: var(--ink); background: var(--sheet); border: 1px solid var(--field);
-  border-radius: 6px; min-height: 2.75rem; padding: 0.5rem 0.75rem; width: 100%;
+  border-radius: var(--round); min-height: 2.75rem; padding: 0.5rem 0.75rem; width: 100%;
 }
+input::placeholder { color: var(--quiet); opacity: 1; }
+select { text-overflow: ellipsis; }
 label { display: block; font-size: 0.875rem; color: var(--quiet); }
 label > input, label > select { margin-top: 0.25rem; }
 
 .problem { color: var(--fault); }
 .quiet { color: var(--quiet); }
 
-@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }

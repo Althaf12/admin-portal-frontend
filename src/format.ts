@@ -22,3 +22,12 @@ export function span(millis: number): string {
 }
 
 export const count = (n: number) => n.toLocaleString()
+
+export const hour = (at: number) => time.format(at)
+
+/** The value of a date and time field, in this device's time. */
+export function localInput(at: number): string {
+  const d = new Date(at)
+  const two = (n: number) => String(n).padStart(2, '0')
+  return `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}T${two(d.getHours())}:${two(d.getMinutes())}`
+}

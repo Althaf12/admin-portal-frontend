@@ -2,6 +2,10 @@ export const API: string = import.meta.env.VITE_API_BASE
 const AUTH: string = import.meta.env.VITE_AUTH_BASE_URL
 const MAIN_SITE: string = import.meta.env.VITE_MAIN_SITE_URL
 
+/** Which server this website belongs to, always in sight so that the two are not mixed up. */
+export const IS_TEST = !MAIN_SITE.endsWith('//eternivity.com')
+export const PLACE = !IS_TEST ? 'Production' : MAIN_SITE.includes('localhost') ? 'This computer' : 'Test server'
+
 export type Gate = 'loading' | 'signed-out' | 'not-admin' | 'setup' | 'code' | 'open' | 'unreachable'
 
 export interface AppStatus {
@@ -15,7 +19,8 @@ export interface AppStatus {
   answerMillis: number | null
   version: string | null
   installedAt: number | null
-  errorsLastDay: number | null
+  /** The last 24 hours, the oldest first. */
+  errorsByHour: number[] | null
   requests: { total: number; failed: number } | null
 }
 
@@ -52,6 +57,33 @@ export interface LogPage {
   entries: LogEntry[]
   next: string | null
   complete: boolean
+}
+
+export interface Database {
+  id: string
+  name: string
+  tables: { name: string; rows: number; bytes: number }[]
+}
+
+export interface Column {
+  name: string
+  type: string
+  key: boolean
+  number: boolean
+  /** Where this column's value leads. */
+  links: { database: string; table: string; column: string } | null
+}
+
+export interface Rows {
+  columns: Column[]
+  rows: (string | null)[][]
+  total: number
+  page: number
+  size: number
+  sort: string
+  descending: boolean
+  /** The usernames behind the user IDs on this page. */
+  people: Record<string, string>
 }
 
 export interface Visit {

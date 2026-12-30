@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest'
-import type { AppStatus, LogEntry, Overview } from './api'
+import type { AppStatus, Column, LogEntry, Overview } from './api'
+import { conditions, question, sorted, target } from './data'
 import { addNew, query } from './logs'
 import { summarise } from './summary'
 
 const app = (name: string, state: AppStatus['state']): AppStatus => ({
-  id: name, name, app: true, state, startedAt: 1, restarts: 0, memoryBytes: 1, answerMillis: 1, version: null, installedAt: null, errorsLastDay: 0, requests: null,
+  id: name, name, app: true, state, startedAt: 1, restarts: 0, memoryBytes: 1, answerMillis: 1, version: null, installedAt: null, errorsByHour: null, requests: null,
 })
 const at = Date.UTC(2026, 11, 29)
 const overview = (apps: AppStatus[], backupAge = 3600_000): Overview => ({
@@ -45,5 +46,25 @@ describe('live lines', () => {
     const joined = addNew(list, [line('a', '', { detail: 'two', continued: true })])
     expect(joined.map((e) => e.message)).toEqual(['other', 'broken', 'old'])
     expect(joined[1].detail).toBe('one\ntwo')
+  })
+})
+
+describe('looking into a table', () => {
+  const column = (name: string, rest: Partial<Column> = {}): Column => ({ name, type: 'varchar(100)', key: false, number: false, links: null, ...rest })
+  it('asks for what the address says, and leaves out what it can not read', () => {
+    const address = new URLSearchParams('search=milk&page=2&other=1&where=name~is~a~b&where=broken&where=x~drop~y')
+    expect(conditions(address)).toEqual([{ column: 'name', test: 'is', value: 'a~b' }])
+    expect(new URLSearchParams(question(address)).toString()).toBe('search=milk&page=2&where=name%7Eis%7Ea%7Eb')
+  })
+  it('sorts numbers and times from the highest, words from A, and turns round the second time', () => {
+    const start = new URLSearchParams('page=3')
+    expect(sorted(start, column('amount', { number: true }), { sort: 'id', descending: true }).toString()).toBe('sort=amount&descending=true')
+    expect(sorted(start, column('day', { type: 'date' }), { sort: 'id', descending: true }).get('descending')).toBe('true')
+    expect(sorted(start, column('name'), { sort: 'id', descending: true }).get('descending')).toBe('false')
+    expect(sorted(start, column('name'), { sort: 'name', descending: false }).get('descending')).toBe('true')
+  })
+  it('follows a value to its row', () => {
+    expect(target(column('user_id', { links: { database: 'auth', table: 'users', column: 'user_id' } }), 'a&b')).toBe('/data/auth/users?where=user_id%7Eis%7Ea%26b')
+    expect(target(column('name'), 'x')).toBeNull()
   })
 })

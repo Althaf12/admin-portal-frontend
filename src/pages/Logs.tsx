@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
+import Icon from '../components/Icon'
 import { api, type ApiError, type AppStatus, type LogEntry, type LogPage, type Overview } from '../api'
 import { clock, dayOf } from '../format'
 import { addNew, query, RANGES, type Range } from '../logs'
 import styles from './Logs.module.css'
 
-const LEVELS = { '': 'Everything', WARN: 'Warnings and errors', ERROR: 'Errors only' }
+const LEVELS = { '': 'Everything', WARN: 'Warnings', ERROR: 'Errors' }
 
 export default function Logs() {
   const [filters, setFilters] = useSearchParams()
@@ -37,37 +38,31 @@ export default function Logs() {
     <>
       <h1>Logs</h1>
       <div className={styles.filters}>
-        <label>
-          App
-          <select value={filters.get('service') ?? 'all'} onChange={(e) => set({ service: e.target.value })}>
-            <option value="all">All apps</option>
-            {services.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
-          </select>
-        </label>
-        <label>
-          Show
-          <select value={filters.get('level') ?? ''} onChange={(e) => set({ level: e.target.value })}>
-            {Object.entries(LEVELS).map(([value, name]) => <option key={value} value={value}>{name}</option>)}
-          </select>
-        </label>
-        <label>
-          When
-          <select value={range} onChange={(e) => set({ range: e.target.value === 'latest' ? '' : e.target.value })}>
-            {Object.entries(RANGES).map(([value, name]) => <option key={value} value={value}>{name}</option>)}
-          </select>
-        </label>
         <form className={styles.search} onSubmit={search} role="search">
-          <label>
-            Contains
-            <input key={filters.get('search') ?? ''} name="search" type="search" defaultValue={filters.get('search') ?? ''} maxLength={200} />
-          </label>
-          <button className="plain">Search</button>
+          <Icon name="search" />
+          <input key={filters.get('search') ?? ''} name="search" type="search" enterKeyHint="search" placeholder="Search for a word or request ID"
+            aria-label="Search the logs" defaultValue={filters.get('search') ?? ''} maxLength={200} />
         </form>
+        <select aria-label="App" value={filters.get('service') ?? 'all'} onChange={(e) => set({ service: e.target.value })}>
+          <option value="all">All apps</option>
+          {services.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
+        </select>
+        <select aria-label="Time" value={range} onChange={(e) => set({ range: e.target.value === 'latest' ? '' : e.target.value })}>
+          {Object.entries(RANGES).map(([value, name]) => <option key={value} value={value}>{name}</option>)}
+        </select>
+        <div className={styles.levels} role="radiogroup" aria-label="Show">
+          {Object.entries(LEVELS).map(([value, name]) => (
+            <label key={value}>
+              <input type="radio" name="level" checked={(filters.get('level') ?? '') === value} onChange={() => set({ level: value })} />
+              {name}
+            </label>
+          ))}
+        </div>
         {range === 'pick' && (
-          <>
+          <div className={styles.times}>
             <label>From<input type="datetime-local" value={filters.get('from') ?? ''} onChange={(e) => set({ from: e.target.value })} /></label>
             <label>To<input type="datetime-local" value={filters.get('to') ?? ''} onChange={(e) => set({ to: e.target.value })} /></label>
-          </>
+          </div>
         )}
       </div>
       {/* A new list for new filters: nothing of the old one can arrive late and mix in */}
@@ -152,15 +147,17 @@ function List({ filters, names, canFollow }: { filters: URLSearchParams; names: 
   return (
     <>
       <div className={styles.bar}>
-        {canFollow && state === 'ready' && (
-          <button className={live ? '' : 'plain'} aria-pressed={live} onClick={() => setLive(!live)}>{live ? 'Stop live view' : 'Watch live'}</button>
-        )}
         <p className="quiet" role="status">
           {live ? 'New lines appear on top every few seconds' : state === 'loading' && entries.length === 0 ? 'Reading the logs' : 'Newest first'}
         </p>
+        {canFollow && (
+          <button className={`${styles.live} ${live ? '' : 'plain'}`} aria-pressed={live} disabled={state !== 'ready' && !live} onClick={() => setLive(!live)}>
+            {live ? 'Stop' : 'Watch live'}
+          </button>
+        )}
       </div>
       {problem && <p className="problem" role="alert">{problem}</p>}
-      <ol className={styles.list}>
+      <ol className={`${styles.list} ${several ? '' : styles.single}`}>
         {entries.map((e, i) => (
           <Entry key={e.cursor} entry={e} name={several ? (names[e.service] ?? e.service) : null}
             day={i === 0 || dayOf(entries[i - 1].at) !== dayOf(e.at) ? dayOf(e.at) : null} />
@@ -190,19 +187,21 @@ function Entry({ entry, name, day }: { entry: LogEntry; name: string | null; day
       {day && <li className={styles.day}>{day}</li>}
       <li className={`${styles.entry} ${styles[entry.level]}`}>
         <time dateTime={new Date(entry.at).toISOString()}>{clock(entry.at)}</time>
-        {entry.level !== 'INFO' && <span className={styles.level}>{entry.level === 'ERROR' ? 'Error' : 'Warning'}</span>}
         {name && <span className={styles.app}>{name}</span>}
-        <span className={styles.message} title={entry.source}>{entry.message}</span>
-        {entry.request && (
-          <Link className={styles.request} to={`/logs?service=${entry.service}&search=${entry.request}`} title="Show every line of this request">
-            {entry.request}
-          </Link>
-        )}
-        {lines > 0 && (
-          <button className={`plain ${styles.toggle}`} aria-expanded={open} onClick={() => setOpen(!open)}>
-            {open ? 'Hide details' : `Show details (${lines} ${lines === 1 ? 'line' : 'lines'})`}
-          </button>
-        )}
+        <span className={styles.message} title={entry.source}>
+          {entry.level !== 'INFO' && <span className={styles.level}>{entry.level === 'ERROR' ? 'Error' : 'Warning'}</span>}
+          {entry.message}
+        </span>
+        <span className={styles.side}>
+          {entry.request && (
+            <Link to={`/logs?service=${entry.service}&search=${entry.request}`} title="Show every line of this request">{entry.request}</Link>
+          )}
+          {lines > 0 && (
+            <button className={styles.toggle} aria-expanded={open} onClick={() => setOpen(!open)}>
+              {open ? 'Hide' : `${lines} more ${lines === 1 ? 'line' : 'lines'}`}
+            </button>
+          )}
+        </span>
         {open && <pre className={styles.detail} tabIndex={0}>{entry.source}{'\n'}{entry.detail}</pre>}
       </li>
     </>

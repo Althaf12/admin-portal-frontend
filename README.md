@@ -1,6 +1,6 @@
 # Admin portal website
 
-React 19, Vite, CSS modules; port 5180. Overview, logs (live and older) and visits, for `admin-portal-backend`.
+React 19, Vite, CSS modules; port 5180. Overview, logs (live and older), database tables (to look at only) and visits, for `admin-portal-backend`.
 
 - `npm run dev`, `npm test`, `npm run lint`, `npm run build`
 - To try it without the real servers, see the backend's README.

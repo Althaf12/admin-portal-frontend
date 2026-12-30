@@ -1,8 +1,16 @@
-.door { max-width: 26rem; margin: 0 auto; padding: min(16vh, 8rem) 1.5rem 3rem; display: grid; gap: 1rem; justify-items: start; }
-.door form { display: grid; gap: 1rem; justify-items: start; width: 100%; }
-.door label { width: 100%; }
-.door [role='alert']:empty { display: none; }
-.name { font: 700 1rem/1 var(--display); color: var(--quiet); }
-.code { font: 400 1.75rem/1.2 var(--code); letter-spacing: 0.25em; }
-.qr { width: 14rem; height: 14rem; background: #fff; border-radius: 6px; }
+/* The locked door: the navy frame fills the screen, and the way in is the one sheet on it */
+.door { min-height: 100dvh; background: var(--frame); color: var(--frame-ink); display: grid; align-content: center; justify-items: center; gap: 1.5rem; padding: 2rem 1rem; }
+.name { display: flex; align-items: center; gap: 0.875rem; font: 750 1.25rem/1.2 var(--display); letter-spacing: -0.01em; }
+.sheet { width: min(100%, 25rem); background: var(--sheet); color: var(--ink); border-radius: 18px; padding: 1.75rem; display: grid; gap: 1rem; justify-items: stretch; }
+.sheet h1 { font-size: 1.5rem; }
+.sheet form { display: grid; gap: 1rem; }
+.sheet [role='alert']:empty { display: none; }
+.waiting { color: var(--frame-quiet); }
+/* Six places for six digits */
+.code {
+  font: 500 1.75rem/1.2 var(--code); letter-spacing: calc(2.625rem - 1ch); width: 17rem; max-width: 100%; padding: 0.5rem 0 0.5rem calc((3rem - 1ch) / 2);
+  border: 0; border-radius: 0; background: repeating-linear-gradient(90deg, var(--field) 0 2rem, transparent 2rem 2.625rem) 0.3125rem 100% / 15.125rem 2px no-repeat; overflow: hidden;
+}
+.code:focus-visible { outline: 0; background-image: repeating-linear-gradient(90deg, var(--act) 0 2rem, transparent 2rem 2.625rem); }
+.qr { width: 13rem; height: 13rem; background: #fff; border-radius: var(--round); justify-self: center; }
 .secret { font: 400 0.9375rem/1.5 var(--code); overflow-wrap: anywhere; user-select: all; }

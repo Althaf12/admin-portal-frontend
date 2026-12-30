@@ -1,10 +1,10 @@
-import { useEffect, useState } from 'react'
+import { Fragment, useEffect, useState } from 'react'
 import { api, type ApiError, type Visit } from '../api'
-import { dayAndTime } from '../format'
+import { clock, dayOf } from '../format'
 import styles from './Activity.module.css'
 
 const ACTIONS: Record<string, string> = {
-  opened: 'Opened the portal', closed: 'Locked the portal', refused: 'Refused', registered: 'Set up the authenticator', logs: 'Read logs',
+  opened: 'Opened the portal', closed: 'Locked the portal', refused: 'Refused', registered: 'Set up the authenticator', logs: 'Read logs', data: 'Looked at a table',
 }
 
 /** "Chrome on Windows" from a browser's long description of itself. */
@@ -25,15 +25,18 @@ export default function Activity() {
   return (
     <>
       <h1>Visits</h1>
-      <p className={styles.intro}>Every time someone opened this portal or was refused, and which logs were read. If you see an address or device you don't know, change your password.</p>
+      <p className={styles.intro}>Every time someone opened this portal or was refused, and which logs and tables were looked at. If you see an address or device you don't know, change your password.</p>
       {problem && <p className="problem" role="alert">{problem}</p>}
       <ol className={styles.list}>
         {visits?.map((v, i) => (
-          <li key={i} className={v.action === 'refused' ? styles.refused : undefined}>
-            <time dateTime={new Date(v.at).toISOString()}>{dayAndTime(v.at)}</time>
-            <span><strong>{ACTIONS[v.action] ?? v.action}</strong>{v.detail && v.action !== 'registered' && `: ${v.detail}`}</span>
-            <span className="quiet">{device(v.device)}, {v.address}</span>
-          </li>
+          <Fragment key={i}>
+            {(i === 0 || dayOf(visits[i - 1].at) !== dayOf(v.at)) && <li className={styles.day}>{dayOf(v.at)}</li>}
+            <li className={v.action === 'refused' ? styles.refused : undefined}>
+              <time dateTime={new Date(v.at).toISOString()}>{clock(v.at)}</time>
+              <span><strong>{ACTIONS[v.action] ?? v.action}</strong>{v.detail && v.action !== 'registered' && <span className={styles.detail}>{v.detail}</span>}</span>
+              <span className={styles.device}>{device(v.device)} <br />{v.address}</span>
+            </li>
+          </Fragment>
         ))}
       </ol>
     </>

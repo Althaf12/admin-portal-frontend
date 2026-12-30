@@ -1,11 +1,17 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Navigate, NavLink, Route, Routes } from 'react-router-dom'
-import { api, whenLocked, type Gate } from './api'
+import { api, IS_TEST, PLACE, whenLocked, type Gate } from './api'
 import Door from './components/Door'
+import Icon, { Keyhole, type IconName } from './components/Icon'
 import Activity from './pages/Activity'
+import Data from './pages/Data'
 import Logs from './pages/Logs'
 import Overview from './pages/Overview'
 import styles from './App.module.css'
+
+const PAGES: [path: string, name: string, icon: IconName][] = [
+  ['/', 'Overview', 'overview'], ['/logs', 'Logs', 'logs'], ['/data', 'Data', 'data'], ['/activity', 'Visits', 'visits'],
+]
 
 export default function App() {
   const [gate, setGate] = useState<Gate>('loading')
@@ -28,24 +34,27 @@ export default function App() {
   }
 
   return (
-    <>
-      <header className={styles.header}>
-        <span className={styles.name}>Eternivity admin</span>
+    <div className={styles.shell}>
+      <header className={styles.frame}>
+        <div className={styles.name}>
+          <Keyhole />
+          <span>Eternivity admin <span className={`${styles.place} ${IS_TEST ? styles.test : ''}`}>{PLACE}</span></span>
+        </div>
         <nav className={styles.nav} aria-label="Pages">
-          <NavLink to="/" end>Overview</NavLink>
-          <NavLink to="/logs">Logs</NavLink>
-          <NavLink to="/activity">Visits</NavLink>
+          {PAGES.map(([path, name, icon]) => <NavLink key={path} to={path} end={path === '/'}><Icon name={icon} />{name}</NavLink>)}
         </nav>
-        <button className={`plain ${styles.close}`} onClick={close}>Lock</button>
+        <button className={styles.lock} onClick={close}><Icon name="lock" />Lock</button>
       </header>
       <main className={styles.main}>
         <Routes>
           <Route path="/" element={<Overview />} />
           <Route path="/logs" element={<Logs />} />
+          <Route path="/data" element={<Data />} />
+          <Route path="/data/:database/:table" element={<Data />} />
           <Route path="/activity" element={<Activity />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </main>
-    </>
+    </div>
   )
 }

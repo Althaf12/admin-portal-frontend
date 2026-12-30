@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { api, signInUrl, type ApiError, type Gate } from '../api'
+import { Keyhole } from './Icon'
 import styles from './Door.module.css'
 
 interface Props {
@@ -12,8 +13,8 @@ interface Props {
 export default function Door({ gate, onGate, onRetry }: Props) {
   return (
     <main className={styles.door}>
-      <p className={styles.name}>Eternivity admin</p>
-      {gate === 'loading' && <p className="quiet" role="status">Checking your sign-in</p>}
+      <p className={styles.name}><Keyhole size={40} />Eternivity admin</p>
+      {gate === 'loading' ? <p className={styles.waiting} role="status">Checking your sign-in</p> : <div className={styles.sheet}>
       {gate === 'signed-out' && (
         <>
           <h1>Sign in first</h1>
@@ -37,6 +38,7 @@ export default function Door({ gate, onGate, onRetry }: Props) {
       )}
       {gate === 'code' && <Code onOpen={() => onGate('open')} />}
       {gate === 'setup' && <Setup onOpen={() => onGate('open')} />}
+      </div>}
     </main>
   )
 }
